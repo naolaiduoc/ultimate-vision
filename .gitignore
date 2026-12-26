@@ -1,0 +1,21 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Windows EXE build artifacts (too large for GitHub — only source & mobile project needed!)
+build_out/
+dist_out/
+release/
+bin/
+
+# Node & Capacitor generated build folders (rebuilt cleanly in GitHub Actions)
+mobile_app/node_modules/
+mobile_app/android/
+mobile_app/ios/
+
+# Local OS / editor clutter
+.DS_Store
+Thumbs.db
+*.log

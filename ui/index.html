@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate Vision — Remote Desktop</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <!-- ==================== DASHBOARD VIEW (LIGHT STUDIO THEME) ==================== -->
+  <div id="dashboardView" class="dashboard-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/favicon.png" alt="Ultimate Vision" class="brand-logo-img" />
+        <div>
+          <div class="brand-title">
+            Ultimate Vision
+            <span class="badge-pro">3D &amp; CAD</span>
+          </div>
+          <div class="brand-sub">Điều khiển từ xa qua Internet &amp; LAN • Siêu mượt vượt chênh lệch GPU</div>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div id="internetPill" class="status-pill pending">
+          <span class="dot"></span>
+          <span id="internetPillText">Đang khởi tạo kết nối Internet...</span>
+        </div>
+        <button id="btnOpenDownloads" class="btn btn-ghost btn-sm" title="Mở thư mục file nhận được">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Thư mục nhận</span>
+        </button>
+        <button id="btnOpenSettings" class="btn btn-ghost btn-sm" title="Cài đặt nâng cao">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Cài đặt</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- ==================== LEFT PANEL: THIS MACHINE (HOST) ==================== -->
+      <section class="panel panel-host">
+        <div class="panel-header">
+          <div>
+            <h2>Cho phép điều khiển máy này</h2>
+            <p class="muted">Chia sẻ Mã Internet hoặc IP LAN cùng mật khẩu để máy khác kết nối</p>
+          </div>
+          <label class="switch" title="Cho phép máy khác điều khiển chuột & bàn phím">
+            <input type="checkbox" id="chkAllowControl" checked />
+            <span class="slider"></span>
+            <span class="switch-label">Cho phép điều khiển</span>
+          </label>
+        </div>
+
+        <!-- CLEAN 9-DIGIT ID CARD (TEAMVIEWER / ULTRAVIEWER STYLE + WEBRTC P2P) -->
+        <div class="credential-card highlight">
+          <div class="cred-top-row">
+            <div class="cred-title-group">
+              <span class="icon-badge blue">
+                <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </span>
+              <div>
+                <div class="cred-heading">ID của bạn (9 chữ số — WebRTC P2P Internet)</div>
+                <div id="internetSubStatus" class="muted">Đang kết nối trạm danh bạ 9 số...</div>
+              </div>
+            </div>
+            <span id="p2pReadyBadge" class="chip chip-info">P2P</span>
+          </div>
+          <div class="id-hero-bar">
+            <span id="myDeviceId" class="id-hero-code mono">--- --- ---</span>
+            <button class="btn btn-primary btn-xs" id="btnCopyId" title="Sao chép ID 9 số">
+              <svg class="ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Sao chép ID</span>
+            </button>
+          </div>
+          <details class="fallback-details">
+            <summary>Mã dự phòng không cần trạm danh bạ &amp; tùy chọn đường hầm</summary>
+            <div class="fallback-inner">
+              <div class="internet-code-bar">
+                <span id="myInternetCode" class="internet-code mono">Đang khởi tạo...</span>
+                <button class="btn-icon-xs" id="btnCopyInternet" title="Sao chép mã dự phòng">
+                  <svg class="ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+              <label class="switch" style="margin-top:6px">
+                <input type="checkbox" id="chkInternetTunnel" checked />
+                <span class="slider"></span>
+                <span class="switch-label">Bật đường hầm TLS dự phòng (vượt tường lửa chặn UDP)</span>
+              </label>
+            </div>
+          </details>
+        </div>
+
+        <!-- PASSWORDS CARD (DYNAMIC + CUSTOM PERSONAL PASSWORD) -->
+        <div class="credential-card">
+          <div class="cred-row">
+            <span class="cred-label">Mật khẩu phiên (Ngẫu nhiên)</span>
+            <div class="cred-value-wrap">
+              <span id="myPassword" class="cred-code accent">------</span>
+              <button class="btn-icon" id="btnCopyPwd" title="Sao chép mật khẩu phiên">
+                <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button class="btn-icon" id="btnRotatePwd" title="Tạo mật khẩu ngẫu nhiên mới">
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- CUSTOM PERSONAL PASSWORD INLINE CREATOR -->
+          <div class="personal-pwd-box">
+            <div class="personal-pwd-head">
+              <span class="cred-label">
+                <svg class="ic-inline" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Mật khẩu riêng (Tự tạo &amp; dùng cố định)
+              </span>
+              <span id="personalPwdBadge" class="chip chip-muted">Chưa đặt</span>
+            </div>
+            <div class="personal-pwd-row">
+              <div class="input-eye-wrap">
+                <input
+                  type="password"
+                  id="inputPersonalPwd"
+                  class="input-sm mono"
+                  placeholder="Nhập mật khẩu riêng của bạn..."
+                  autocomplete="new-password"
+                />
+                <button type="button" class="btn-eye" id="btnTogglePersonalEye" title="Hiện / Ẩn mật khẩu">
+                  <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" id="btnSavePersonalPwd">Lưu mật khẩu</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btnClearPersonalPwd" title="Xóa mật khẩu riêng">Xóa</button>
+            </div>
+          </div>
+
+          <div class="cred-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Địa chỉ LAN trực tiếp (nhanh nhất &lt;1ms)</span>
+              <div class="meta-val-row">
+                <span id="myLanAddress" class="mono">127.0.0.1:19777</span>
+                <button class="btn-icon-xs" id="btnCopyLan" title="Sao chép địa chỉ LAN">
+                  <svg class="ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Trạm danh bạ 9 số (Cloudflare / Local)</span>
+              <div class="meta-val-row">
+                <span id="myDirStatus" class="mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Local</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE INCOMING SESSIONS -->
+        <div id="activeSessionsBox" class="sessions-box hidden">
+          <div class="sessions-title">
+            <span class="dot-sm"></span> Đang có kết nối điều khiển tới máy này
+          </div>
+          <div id="activeSessionsList" class="sessions-list"></div>
+        </div>
+
+        <!-- GPU & HARDWARE DIAGNOSTICS -->
+        <div class="gpu-card">
+          <div class="gpu-card-header">
+            <span class="gpu-title">
+              <svg class="ic-inline" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+              Bộ máy GPU &amp; Chụp màn hình
+            </span>
+            <span id="hostEncoderBadge" class="chip chip-ok">Đang kiểm tra...</span>
+          </div>
+          <div id="gpuList" class="gpu-list"></div>
+          <div id="gpuAdvice" class="gpu-advice"></div>
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT PANEL: CONNECT TO REMOTE PC ==================== -->
+      <section class="panel panel-client">
+        <div class="panel-header">
+          <div>
+            <h2>Điều khiển máy tính từ xa</h2>
+            <p class="muted">Kết nối mọi máy qua Internet hoặc LAN, tối ưu mượt cho 3ds Max &amp; máy GPU yếu</p>
+          </div>
+          <span id="clientGpuBadge" class="chip chip-info">Client GPU: ...</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="internet" id="tabInternet">
+            <svg class="ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Qua ID 9 số (WebRTC P2P)</span>
+          </button>
+          <button class="mode-tab" data-mode="lan" id="tabLan">
+            <svg class="ic-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Mạng LAN / IP trực tiếp</span>
+          </button>
+        </div>
+
+        <form id="connectForm" class="connect-form" autocomplete="off">
+          <div id="fieldInternetTarget" class="form-group">
+            <label for="inputInternetTarget">ID máy đối tác (9 chữ số) hoặc Mã dự phòng</label>
+            <input
+              type="text"
+              id="inputInternetTarget"
+              placeholder="Nhập 9 chữ số, VD: 976 652 708"
+              class="input-lg mono"
+            />
+          </div>
+
+          <div id="fieldLanHost" class="form-group hidden">
+            <label for="inputLanTarget">Địa chỉ IP:Port máy đối tác trong LAN / VPN</label>
+            <input
+              type="text"
+              id="inputLanTarget"
+              placeholder="VD: 192.168.1.50:19777 hoặc 127.0.0.1:19777"
+              class="input-lg mono"
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inputPartnerPwd">Mật khẩu máy đối tác</label>
+              <div class="input-eye-wrap">
+                <input
+                  type="password"
+                  id="inputPartnerPwd"
+                  placeholder="Nhập mật khẩu đối tác"
+                  class="input-lg mono"
+                />
+                <button type="button" class="btn-eye" id="btnTogglePartnerEye" title="Hiện / Ẩn mật khẩu">
+                  <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="inputSaveAlias">Tên gợi nhớ (tuỳ chọn để lưu)</label>
+              <input
+                type="text"
+                id="inputSaveAlias"
+                placeholder="VD: Máy Render 3ds Max Văn Phòng"
+                class="input-lg"
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="selectPreset">Chế độ hiển thị &amp; Tối ưu 3D</label>
+              <select id="selectPreset" class="input-select">
+                <option value="cad_crisp">3ds Max / CAD Crisp (60 FPS + 4:4:4)</option>
+                <option value="ultra_low_latency">Ultra-Low Latency (60 FPS Full HD)</option>
+                <option value="low_gpu_client">Low-GPU Client Safe (Máy yếu / Laptop)</option>
+                <option value="tile_safe">Compatibility Tile (Không giải mã GPU)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="selectDecodeMode">Giải mã Video (Client GPU)</label>
+              <select id="selectDecodeMode" class="input-select">
+                <option value="auto">Tự động cân bằng GPU</option>
+                <option value="prefer-hardware">Ưu tiên phần cứng GPU</option>
+                <option value="prefer-software">Giải mã CPU an toàn (GPU yếu)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="presetHint" class="preset-hint">
+            60 FPS siêu mượt khi xoay viewport + tự làm nét 4:4:4 sắc cạnh wireframe khi dừng chuột.
+          </div>
+
+          <div id="connectError" class="alert-error hidden"></div>
+
+          <div class="connect-actions">
+            <button type="submit" id="btnConnect" class="btn btn-primary btn-connect-main">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span id="btnConnectLabel">Kết nối điều khiển ngay</span>
+            </button>
+            <button type="button" id="btnSaveOnly" class="btn btn-ghost" title="Lưu địa chỉ IP / Mã này vào danh bạ">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Lưu máy</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- SAVED MACHINES & IP HISTORY -->
+        <div class="saved-section">
+          <div class="saved-header">
+            <span class="section-label">Danh bạ máy &amp; IP đã kết nối</span>
+            <button type="button" class="btn-link" id="btnSelfTest">
+              <svg class="ic-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Test nhanh nội bộ (Loopback)</span>
+            </button>
+          </div>
+          <div id="savedList" class="saved-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Cài đặt Ultimate Vision</h3>
+          <button class="btn-icon" id="btnCloseSettings" title="Đóng">
+            <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="cfgDeviceName">Tên hiển thị máy tính này</label>
+            <input type="text" id="cfgDeviceName" class="input-md" />
+          </div>
+          <div class="form-group">
+            <label for="cfgDirectoryUrl">Trạm danh bạ 9 số &amp; WebRTC P2P (Cloudflare Workers URL)</label>
+            <input type="text" id="cfgDirectoryUrl" class="input-md mono" placeholder="https://ultimate-vision-directory.ten-ban.workers.dev" />
+            <small class="muted">Dán URL Cloudflare Workers miễn phí để 2 máy ở bất kỳ đâu chỉ cần gõ đúng 9 chữ số là nối thẳng WebRTC P2P (~15-35ms).</small>
+          </div>
+          <div class="form-group">
+            <label for="cfgRelayUrl">Relay Server dự phòng (tuỳ chọn nếu dùng VPS riêng)</label>
+            <input type="text" id="cfgRelayUrl" class="input-md mono" placeholder="ws://127.0.0.1:19780" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfgEncoder">Bộ mã hóa Video Host</label>
+              <select id="cfgEncoder" class="input-select">
+                <option value="auto">Tự động (NVENC → QSV → AMF → MF → x264)</option>
+                <option value="h264_nvenc">NVIDIA NVENC (Ưu tiên 3ds Max)</option>
+                <option value="h264_qsv">Intel QuickSync (iGPU)</option>
+                <option value="h264_amf">AMD AMF</option>
+                <option value="h264_mf">Windows Media Foundation</option>
+                <option value="libx264">x264 CPU UltraFast</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfgCapture">Engine chụp màn hình</label>
+              <select id="cfgCapture" class="input-select">
+                <option value="auto">Tự động (DXGI → GDI)</option>
+                <option value="dxgi">Ép DXGI (3ds Max / DirectX / OpenGL)</option>
+                <option value="gdi">Ép GDI (Tương thích màn hình ảo)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="btnCancelSettings">Hủy</button>
+          <button class="btn btn-primary" id="btnSaveSettings">Lưu cài đặt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REMOTE VIEWER VIEW ==================== -->
+  <div id="viewerView" class="viewer-shell hidden">
+    <!-- SLEEK LIGHT TOP HUD BAR -->
+    <div id="viewerHud" class="viewer-hud">
+      <div class="hud-left">
+        <span class="hud-dot"></span>
+        <strong id="hudHostName">Remote Host</strong>
+        <span id="hudTransportBadge" class="chip chip-info" style="font-size:10.5px;padding:1px 7px">LAN</span>
+        <div class="hud-metrics">
+          <span class="metric" title="Độ trễ mạng khứ hồi (RTT)">RTT <b id="mRtt">--</b>ms</span>
+          <span class="metric" title="Khung hình thực tế / giây">FPS <b id="mFps">--</b></span>
+          <span class="metric" title="Lưu lượng mạng">BW <b id="mBw">--</b>Mbps</span>
+          <span class="metric metric-extra" title="Bộ mã hóa phía Host">ENC <b id="mEnc">--</b></span>
+          <span class="metric" title="Bộ giải mã phía Client">DEC <b id="mDec">--</b></span>
+          <span class="metric metric-extra" title="Độ phân giải truyền">RES <b id="mRes">--</b></span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <select id="hudMonitor" class="hud-select" title="Chuyển màn hình"></select>
+        <select id="hudPreset" class="hud-select" title="Chế độ hiển thị 3D / GPU">
+          <option value="cad_crisp">3ds Max / CAD Crisp</option>
+          <option value="ultra_low_latency">60 FPS Low-Latency</option>
+          <option value="low_gpu_client">Low-GPU Safe</option>
+          <option value="tile_safe">Compatibility Tile</option>
+        </select>
+
+        <button id="btn3dLock" class="hud-btn" title="Khóa chuột Relative tối ưu xoay Viewport 3ds Max (Alt+Chuột giữa) — Nhấn Esc để thoát">
+          <svg class="ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+          <span class="btn-txt">3D Orbit</span>
+        </button>
+
+        <div class="hud-dropdown">
+          <button id="btnHotkeys" class="hud-btn" title="Phím tắt nhanh 3ds Max & Windows">
+            <svg class="ic-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+            <span class="btn-txt">Phím tắt</span>
+          </button>
+          <div id="hotkeysMenu" class="dropdown-menu hidden">
+            <button data-keys="AltLeft,KeyW">3ds Max: Phóng to Viewport (Alt+W)</button>
+            <button data-keys="F3">3ds Max: Wireframe / Shaded (F3)</button>
+            <button data-keys="F4">3ds Max: Hiện lưới Edged Faces (F4)</button>
+            <button data-keys="KeyZ">3ds Max: Zoom Extents (Z)</button>
+            <hr />
+            <button data-keys="ControlLeft,ShiftLeft,Escape">Windows: Task Manager (Ctrl+Shift+Esc)</button>
+            <button data-keys="AltLeft,Tab">Windows: Chuyển cửa sổ (Alt+Tab)</button>
+            <button data-keys="MetaLeft,KeyD">Windows: Hiện Desktop (Win+D)</button>
+            <button id="btnReleaseKeys">Nhả tất cả phím bị kẹt</button>
+          </div>
+        </div>
+
+        <button id="btnFileManager" class="hud-btn" title="Chép & Chuyển file 2 chiều giữa 2 máy tính">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 11 12 17"/><polyline points="9 14 12 11 15 14"/></svg>
+          <span class="btn-txt">Chép File</span>
+        </button>
+
+        <button id="btnSyncClip" class="hud-btn" title="Đồng bộ Clipboard sang máy đối tác">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+          <span class="btn-txt">Clipboard</span>
+        </button>
+
+        <button id="btnFullscreen" class="hud-btn" title="Toàn màn hình">
+          <svg class="ic-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+
+        <button id="btnDisconnect" class="hud-btn hud-btn-danger" title="Ngắt kết nối">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <span>Ngắt</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN STAGE + 2-WAY FILE TRANSFER DRAWER -->
+    <div class="viewer-body">
+      <div id="canvasStage" class="canvas-stage" tabindex="0">
+        <canvas id="remoteCanvas"></canvas>
+        <div id="stillBadge" class="still-badge hidden">CAD Crisp 4:4:4</div>
+        <div id="lockHint" class="lock-hint hidden">
+          Đang bật 3D Relative Mouse (tối ưu Alt + Chuột giữa xoay 3ds Max) — Nhấn <b>ESC</b> để nhả chuột
+        </div>
+        <div id="dropOverlay" class="drop-overlay hidden">
+          <div class="drop-box">Thả file vào đây để chép ngay sang máy đối tác</div>
+        </div>
+        <div id="viewerToast" class="toast hidden"></div>
+      </div>
+
+      <!-- 2-WAY FILE TRANSFER DRAWER -->
+      <aside id="fileDrawer" class="file-drawer hidden">
+        <div class="drawer-header">
+          <div>
+            <h3>Chép File 2 Chiều</h3>
+            <div class="muted">Tải file từ máy đối tác hoặc gửi file lên</div>
+          </div>
+          <button class="btn-icon" id="btnCloseFileDrawer" title="Đóng">
+            <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="drawer-upload-bar">
+          <button id="btnUploadHere" class="btn btn-primary btn-xs">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Gửi file vào thư mục này</span>
+          </button>
+          <button id="btnDrawerOpenLocal" class="btn btn-ghost btn-xs" title="Mở thư mục file đã tải về máy này">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>Thư mục tải về</span>
+          </button>
+          <input type="file" id="fileInputHidden" class="hidden" multiple />
+        </div>
+
+        <div class="drawer-nav">
+          <button class="btn-icon-xs" id="btnFsRoot" title="Ổ đĩa & Thư mục nhanh">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </button>
+          <button class="btn-icon-xs" id="btnFsUp" title="Lên thư mục cha">
+            <svg class="ic-sm" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+          <div id="fsPathText" class="fs-path mono" title="Đường dẫn trên máy đối tác">Máy đối tác (Ổ đĩa)</div>
+          <button class="btn-icon-xs" id="btnFsMkdir" title="Tạo thư mục mới trên máy đối tác">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+          </button>
+          <button class="btn-icon-xs" id="btnFsRefresh" title="Làm mới">
+            <svg class="ic-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+
+        <div id="fsProgressWrap" class="fs-progress hidden">
+          <div class="fs-progress-row">
+            <span id="fsProgressLabel">Đang truyền...</span>
+            <span id="fsProgressPct" class="mono">0%</span>
+          </div>
+          <div class="fs-progress-bar"><div id="fsProgressFill"></div></div>
+        </div>
+
+        <div id="fsList" class="fs-list">
+          <div class="fs-empty">Đang tải danh sách ổ đĩa...</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="globalToast" class="toast hidden"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

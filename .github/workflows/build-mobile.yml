@@ -1,0 +1,126 @@
+name: Build Ultimate Vision Mobile (Android APK & iOS IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'ui/mobile/**'
+      - 'mobile_app/**'
+      - '.github/workflows/build-mobile.yml'
+
+jobs:
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Sync Mobile Web Bundle & Generate Icons
+        working-directory: mobile_app
+        run: |
+          set -e
+          mkdir -p www
+          cp -r ../ui/mobile/* www/
+          npm install
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#f3f6fb' --splashBackgroundColor '#f3f6fb' || true
+          npx cap sync android
+
+      - name: Compile Android APK
+        working-directory: mobile_app/android
+        run: |
+          set -e
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../UltimateVision-Android.apk
+          ls -lh ../../UltimateVision-Android.apk
+
+      - name: Upload UltimateVision-Android.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltimateVision-Android-APK
+          path: UltimateVision-Android.apk
+          retention-days: 30
+
+  build-ios-ipa:
+    name: Build iOS IPA (Unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync Mobile Web Bundle & Generate iOS Icons
+        working-directory: mobile_app
+        run: |
+          set -e
+          mkdir -p www
+          cp -r ../ui/mobile/* www/
+          npm install
+          npx cap add ios
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#f3f6fb' --splashBackgroundColor '#f3f6fb' || true
+          npx cap sync ios
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :NSLocalNetworkUsageDescription" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'Ultimate Vision uses local network and WebRTC P2P for ultra-low-latency PC control.'" "$PLIST"
+
+      - name: Compile iOS App & Package IPA
+        working-directory: mobile_app/ios/App
+        run: |
+          set -e
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_IDENTITY="" \
+              clean build
+          else
+            xcodebuild -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_IDENTITY="" \
+              clean build
+          fi
+          APP_PATH=$(find build -name "App.app" -type d | head -n 1)
+          echo "Found App bundle: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y ../../../UltimateVision-iOS.ipa Payload
+          ls -lh ../../../UltimateVision-iOS.ipa
+
+      - name: Upload UltimateVision-iOS.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltimateVision-iOS-IPA
+          path: UltimateVision-iOS.ipa
+          retention-days: 30

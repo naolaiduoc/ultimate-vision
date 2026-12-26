@@ -1,0 +1,18 @@
+name = "ultimate-vision-directory"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[durable_objects]
+bindings = [
+  { name = "UV_DIR", class_name = "UVHostDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["UVHostDO"]

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ultimate Vision" />
+  <title>Ultimate Vision — Mobile Remote</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="stylesheet" href="mobile.css" />
+</head>
+<body>
+  <!-- ==================== MOBILE CONNECT SCREEN (LIGHT THEME) ==================== -->
+  <div id="mConnectView" class="m-shell">
+    <header class="m-header">
+      <div class="m-brand">
+        <img src="icon-192.png" alt="Ultimate Vision" class="m-logo" />
+        <div>
+          <div class="m-title">Ultimate Vision <span class="m-badge">Mobile</span></div>
+          <div class="m-sub">Điều khiển máy tính từ xa qua Internet &amp; LAN</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="m-content">
+      <section class="m-card">
+        <div class="m-tabs">
+          <button type="button" class="m-tab active" id="mTabInternet">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Qua Internet</span>
+          </button>
+          <button type="button" class="m-tab" id="mTabLan">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Mạng LAN / IP</span>
+          </button>
+        </div>
+
+        <form id="mConnectForm" class="m-form" autocomplete="off">
+          <div class="m-field">
+            <label for="mTarget" id="mTargetLabel">ID máy tính (9 chữ số) — WebRTC P2P</label>
+            <input type="text" id="mTarget" class="m-input mono" placeholder="VD: 587 796 025" autocapitalize="none" autocorrect="off" />
+          </div>
+
+          <div class="m-field">
+            <label for="mPassword">Mật khẩu (phiên hoặc mật khẩu riêng)</label>
+            <div class="m-eye-wrap">
+              <input type="password" id="mPassword" class="m-input mono" placeholder="Nhập mật khẩu máy tính" />
+              <button type="button" id="mBtnEye" class="m-eye-btn" aria-label="Hiện mật khẩu">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="m-row-2">
+            <div class="m-field">
+              <label for="mAlias">Tên gợi nhớ</label>
+              <input type="text" id="mAlias" class="m-input" placeholder="VD: PC Render 3ds Max" />
+            </div>
+            <div class="m-field">
+              <label for="mPreset">Chất lượng</label>
+              <select id="mPreset" class="m-select">
+                <option value="low_gpu_client">Tối ưu điện thoại (Mượt)</option>
+                <option value="cad_crisp">3ds Max / CAD Nét 4:4:4</option>
+                <option value="ultra_low_latency">60 FPS Độ trễ thấp</option>
+                <option value="tile_safe">Tương thích Tile 2D</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="mError" class="m-error hidden"></div>
+
+          <div class="m-btn-row">
+            <button type="submit" id="mBtnConnect" class="m-btn-primary">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span id="mBtnConnectTxt">Kết nối ngay</span>
+            </button>
+            <button type="button" id="mBtnSave" class="m-btn-ghost" title="Lưu máy vào danh bạ">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SAVED COMPUTERS ON PHONE -->
+      <section class="m-card">
+        <div class="m-card-head">
+          <span class="m-section-title">Máy tính đã lưu</span>
+          <span id="mCodecBadge" class="m-chip">Đang dò...</span>
+        </div>
+        <div id="mSavedList" class="m-saved-list"></div>
+      </section>
+
+      <!-- QUICK TOUCH GESTURE GUIDE -->
+      <section class="m-tips">
+        <div class="m-tip-item"><b>Chạm 1 ngón</b>: Click trái • <b>Giữ 1 ngón</b>: Click phải</div>
+        <div class="m-tip-item"><b>Vuốt 2 ngón</b>: Cuộn trang • <b>Chế độ Trackpad</b>: Rê chuột siêu chính xác cho 3ds Max</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE REMOTE VIEWER ==================== -->
+  <div id="mViewerView" class="m-viewer hidden">
+    <!-- COMPACT TOP BAR -->
+    <div id="mTopBar" class="m-topbar">
+      <div class="m-top-left">
+        <span class="m-dot"></span>
+        <span id="mHostTitle" class="m-host-name">PC</span>
+        <span class="m-stat mono"><b id="mRtt">--</b>ms</span>
+        <span class="m-stat mono"><b id="mFps">--</b>fps</span>
+      </div>
+      <div class="m-top-right">
+        <select id="mHudMon" class="m-mini-sel" aria-label="Màn hình"></select>
+        <button id="mBtnFiles" class="m-mini-btn" title="Chép file 2 chiều">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="mBtnDisconnect" class="m-mini-btn danger" title="Ngắt kết nối">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOUCH CANVAS STAGE -->
+    <div id="mStage" class="m-stage">
+      <canvas id="mCanvas"></canvas>
+      <!-- Virtual Precision Cursor Indicator (shown in Trackpad mode) -->
+      <div id="mCursorDot" class="m-cursor hidden"></div>
+      <div id="mToast" class="m-toast hidden"></div>
+    </div>
+
+    <!-- HIDDEN NATIVE KEYBOARD BRIDGE -->
+    <input type="text" id="mHiddenKbd" class="m-hidden-kbd" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+
+    <!-- BOTTOM THUMB CONTROL DOCK -->
+    <div id="mDock" class="m-dock">
+      <button id="mBtnTouchMode" class="dock-btn active" title="Chuyển chế độ Chạm trực tiếp / Trackpad">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        <span id="mTouchModeLabel">Trackpad</span>
+      </button>
+      <button id="mBtnLeftClick" class="dock-btn"><span>Trái</span></button>
+      <button id="mBtnRightClick" class="dock-btn"><span>Phải</span></button>
+      <button id="mBtnOrbit" class="dock-btn" title="Giữ Alt + Chuột giữa để xoay Viewport 3ds Max">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+        <span>3D Orbit</span>
+      </button>
+      <button id="mBtnKbd" class="dock-btn">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+        <span>Phím</span>
+      </button>
+      <button id="mBtnKeysSheet" class="dock-btn">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>Phím tắt</span>
+      </button>
+    </div>
+
+    <!-- QUICK HOTKEYS BAR -->
+    <div id="mKeysBar" class="m-keys-bar hidden">
+      <button data-hk="Escape">Esc</button>
+      <button data-hk="ControlLeft,KeyZ">Ctrl+Z</button>
+      <button data-hk="ControlLeft,KeyC">Copy</button>
+      <button data-hk="ControlLeft,KeyV">Paste</button>
+      <button data-hk="AltLeft,KeyW">Alt+W</button>
+      <button data-hk="F3">F3</button>
+      <button data-hk="F4">F4</button>
+      <button data-hk="KeyZ">Zoom Z</button>
+      <button data-hk="AltLeft,Tab">Alt+Tab</button>
+      <button data-hk="MetaLeft,KeyD">Desktop</button>
+    </div>
+
+    <!-- 2-WAY MOBILE FILE TRANSFER SHEET -->
+    <div id="mFileSheet" class="m-sheet hidden">
+      <div class="m-sheet-head">
+        <h3>Chép File 2 Chiều</h3>
+        <button id="mBtnCloseFiles" class="m-mini-btn">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="m-sheet-actions">
+        <button id="mBtnUpload" class="m-btn-primary m-btn-sm">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Gửi file / ảnh lên PC</span>
+        </button>
+        <input type="file" id="mFileInput" class="hidden" multiple />
+      </div>
+      <div class="m-fs-nav">
+        <button id="mFsRoot" class="m-mini-btn" title="Ổ đĩa">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </button>
+        <button id="mFsUp" class="m-mini-btn" title="Lên">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+        <div id="mFsPath" class="m-fs-path mono">Ổ đĩa PC</div>
+      </div>
+      <div id="mFsProg" class="m-fs-prog hidden">
+        <span id="mFsProgTxt">Đang truyền...</span>
+        <span id="mFsProgPct" class="mono">0%</span>
+      </div>
+      <div id="mFsList" class="m-fs-list"></div>
+    </div>
+  </div>
+
+  <script src="mobile.js"></script>
+</body>
+</html>

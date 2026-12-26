@@ -1,0 +1,21 @@
+{
+  "name": "ultimate-vision-mobile",
+  "version": "2.0.0",
+  "description": "Ultimate Vision Mobile Remote Desktop (Android APK & iOS IPA)",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap add android && npx cap sync android",
+    "ios": "npx cap add ios && npx cap sync ios",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#f3f6fb'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}

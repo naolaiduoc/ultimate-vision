@@ -1,0 +1,24 @@
+{
+  "name": "Ultimate Vision Mobile",
+  "short_name": "Ultimate Vision",
+  "description": "Điều khiển máy tính từ xa 3D/CAD độ trễ thấp trên điện thoại",
+  "start_url": "/mobile/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/mobile/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/mobile/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

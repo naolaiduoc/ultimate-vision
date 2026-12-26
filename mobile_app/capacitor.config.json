@@ -1,0 +1,20 @@
+{
+  "appId": "com.ultimatevision.remote",
+  "appName": "Ultimate Vision",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#f3f6fb"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#f3f6fb",
+    "allowsLinkPreview": false
+  }
+}
